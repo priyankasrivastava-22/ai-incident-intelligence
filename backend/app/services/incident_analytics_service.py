@@ -5,12 +5,27 @@ from backend.app.models.incident_evidence import IncidentEvidence
 from backend.app.models.normalized_evidence import NormalizedEvidence
 from backend.app.services.anomaly_detection_service import AnomalyDetectionService
 from backend.app.repositories.incident_signal_repository import IncidentSignalRepository
+from backend.app.ml.anomaly_detector import AnomalyDetector
 
 class IncidentAnalyticsService:
     def __init__(self, db: Session) -> None:
         self.db = db
         self.anomaly_service = AnomalyDetectionService()
         self.signal_repository = IncidentSignalRepository(db)
+        self.ml_detector = AnomalyDetector()
+
+    # Detect anomalies across incident time-window signals using Isolation Forest.
+    def detect_ml_anomalies(self, incident_id, *, start_time: datetime | None = None,
+                            end_time: datetime | None = None) -> list[dict]:
+        signals = self.get_time_signals(incident_id, start_time=start_time, end_time=end_time)
+        if len(signals) < 5:
+            return []
+        timestamps = list(signals.keys())
+        features = [[s["http_5xx"], s["errors"], s["warnings"], s["critical"], s["total_events"], s["timeouts"]] for s
+                    in signals.values()]
+        results = self.ml_detector.detect(features)
+        return [{"signal_time": timestamp, **result} for timestamp, result in zip(timestamps, results) if
+                result["is_anomaly"]]
 
     # Return basic incident event counts.
     def get_summary(self, incident_id, *, start_time: datetime | None = None, end_time: datetime | None = None):
