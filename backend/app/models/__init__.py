@@ -3,6 +3,7 @@ from backend.app.models.anomaly import Anomaly
 from backend.app.models.copilot_message import CopilotMessage
 from backend.app.models.incident import Incident
 from backend.app.models.incident_event import IncidentEvent
+from backend.app.models.incident_evidence import IncidentEvidence
 from backend.app.models.incident_service import IncidentService
 from backend.app.models.log_event import LogEvent
 from backend.app.models.log_file import LogFile
@@ -19,6 +20,7 @@ __all__ = [
     "CopilotMessage",
     "Incident",
     "IncidentEvent",
+    "IncidentEvidence",
     "IncidentService",
     "LogEvent",
     "LogFile",
