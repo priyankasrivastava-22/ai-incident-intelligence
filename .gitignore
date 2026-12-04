@@ -62,3 +62,8 @@ data/uploads/*
 
 # Alembic cache
 backend/alembic/__pycache__/
+
+# Database backups
+*.dump
+*.backup
+*.sql.gz
