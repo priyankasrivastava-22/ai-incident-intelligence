@@ -1,7 +1,11 @@
+
+import os
 from logging.config import fileConfig
-from sqlalchemy import engine_from_config
-from sqlalchemy import pool
+
+from sqlalchemy import engine_from_config, pool
+from sqlalchemy.engine import make_url
 from alembic import context
+
 from backend.app.core.config import settings
 from backend.app.core.database import Base
 
@@ -13,8 +17,24 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 
 
+def get_database_url():
+    test_database_name = os.getenv("TEST_DATABASE_NAME")
+
+    if test_database_name:
+        if test_database_name != "incident_intelligence_test":
+            raise RuntimeError(
+                "TEST_DATABASE_NAME must be incident_intelligence_test."
+            )
+
+        return make_url(settings.database_url).set(
+            database=test_database_name
+        ).render_as_string(hide_password=False)
+
+    return settings.database_url
+
+
 def run_migrations_offline() -> None:
-    url = settings.database_url
+    url = get_database_url()
 
     context.configure(
         url=url,
@@ -29,7 +49,7 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     configuration = config.get_section(config.config_ini_section, {})
-    configuration["sqlalchemy.url"] = settings.database_url
+    configuration["sqlalchemy.url"] = get_database_url()
 
     connectable = engine_from_config(
         configuration,
