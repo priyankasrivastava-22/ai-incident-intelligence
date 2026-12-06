@@ -1,3 +1,4 @@
+
 from backend.app.schemas.auth import (
     LoginRequest,
     RegisterRequest,
@@ -9,6 +10,17 @@ from backend.app.schemas.ingestion import (
     ManualLogResponse,
     UploadLogResponse,
 )
+from backend.app.schemas.log_search import (
+    LogEventResponse,
+    PaginatedLogSearchResponse,
+)
+from backend.app.schemas.log_analytics import (
+    ErrorSummaryResponse,
+    HTTPStatusDistributionItem,
+    ServiceErrorStatisticsItem,
+    LatencySummaryResponse,
+    LatencyTimeseriesItem,
+)
 
 __all__ = [
     "LoginRequest",
@@ -18,4 +30,11 @@ __all__ = [
     "ManualLogRequest",
     "ManualLogResponse",
     "UploadLogResponse",
+    "LogEventResponse",
+    "PaginatedLogSearchResponse",
+    "ErrorSummaryResponse",
+    "HTTPStatusDistributionItem",
+    "ServiceErrorStatisticsItem",
+    "LatencySummaryResponse",
+    "LatencyTimeseriesItem",
 ]
