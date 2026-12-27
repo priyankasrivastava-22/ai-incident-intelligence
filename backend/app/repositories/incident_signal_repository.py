@@ -17,5 +17,9 @@ class IncidentSignalRepository:
 
     # Get signals for an incident.
     def get_for_incident(self, incident_id: uuid.UUID) -> list[IncidentSignal]:
-        statement = select(IncidentSignal).where(IncidentSignal.incident_id == incident_id).order_by(IncidentSignal.signal_time)
+        statement = (
+            select(IncidentSignal)
+            .where(IncidentSignal.incident_id == incident_id)
+            .order_by(IncidentSignal.signal_time, IncidentSignal.id)
+        )
         return list(self.db.scalars(statement).all())
