@@ -1,8 +1,15 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+
 from backend.app.core.exceptions import unhandled_exception_handler
 from backend.app.api.v1.router import router as v1_router
+
+
+FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
 
 
 @asynccontextmanager
@@ -32,6 +39,7 @@ app.add_middleware(
 app.add_exception_handler(Exception, unhandled_exception_handler)
 app.include_router(v1_router)
 
+
 @app.get("/health")
 async def health_check():
     return {"status": "healthy"}
@@ -43,3 +51,11 @@ async def api_health_check():
         "status": "healthy",
         "api_version": "v1",
     }
+
+
+# Serve the frontend after registering API and health routes.
+app.mount(
+    "/",
+    StaticFiles(directory=str(FRONTEND_DIR), html=True),
+    name="frontend",
+)

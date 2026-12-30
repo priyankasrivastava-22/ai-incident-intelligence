@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1220">
+    <title>AI Incident Intelligence</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div id="loginView" class="login-page">
+        <div class="login-panel">
+            <div class="brand-mark">AI</div>
+            <p class="eyebrow">INCIDENT INTELLIGENCE PLATFORM</p>
+            <h1>Welcome back</h1>
+            <p class="muted">Sign in to monitor incidents, anomalies and service health.</p>
+
+            <form id="loginForm">
+                <label for="email">Email address</label>
+                <input id="email" name="email" type="email" autocomplete="username"
+                       placeholder="you@example.com" required>
+
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password"
+                       autocomplete="current-password" placeholder="Enter your password"
+                       required>
+
+                <p id="loginError" class="error-message" role="alert"></p>
+                <button id="loginButton" class="primary-button" type="submit">
+                    Sign in
+                </button>
+            </form>
+            <div class="auth-switch">
+                <span class="muted">New to the platform?</span>
+                <button type="button" id="showRegisterButton" class="text-button">
+                    Create account
+                </button>
+            </div>
+
+            <form id="registerForm" class="hidden">
+                <h2>Create your account</h2>
+                <p class="muted">Register to access the Incident Intelligence Platform.</p>
+
+                <label for="registerEmail">Email address</label>
+                <input id="registerEmail" name="email" type="email"
+                       autocomplete="email" placeholder="you@example.com" required>
+
+                <label for="registerPassword">Password</label>
+                <input id="registerPassword" name="password" type="password"
+                       autocomplete="new-password"
+                       placeholder="At least 12 characters"
+                       minlength="12" maxlength="128" required>
+
+                <label for="confirmPassword">Confirm password</label>
+                <input id="confirmPassword" name="confirmPassword" type="password"
+                       autocomplete="new-password"
+                       placeholder="Re-enter your password"
+                       minlength="12" maxlength="128" required>
+
+                <p id="registerError" class="error-message" role="alert"></p>
+                <p id="registerSuccess" class="success-message" role="status"></p>
+
+                <button id="registerButton" class="primary-button" type="submit">
+                    Create account
+                </button>
+
+                <div class="auth-switch">
+                    <span class="muted">Already registered?</span>
+                    <button type="button" id="showLoginButton" class="text-button">
+                        Sign in
+                    </button>
+                </div>
+            </form>
+            <p class="login-footnote">Secure access · JWT authentication</p>
+        </div>
+    </div>
+
+    <div id="dashboardView" class="app-shell hidden">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-mark small">AI</div>
+                <div>
+                    <strong>Incident Intelligence</strong>
+                    <span>OPERATIONS CONSOLE</span>
+                </div>
+            </div>
+
+            <p class="nav-heading">WORKSPACE</p>
+            <nav>
+                <a class="nav-link active" href="#overview">Overview</a>
+                <a class="nav-link" href="#incidents">Incidents</a>
+                <a class="nav-link" href="#anomalies">Anomalies</a>
+                <a class="nav-link" href="#logs">Logs Management</a>
+                <a class="nav-link" href="#services">Services</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="connection-indicator">
+                    <span class="status-dot"></span>
+                    API connection
+                    <span id="apiStatus">Checking</span>
+                </div>
+                <div class="user-panel">
+                    <div class="avatar">U</div>
+                    <div class="user-details">
+                        <strong id="userEmail">User</strong>
+                        <span id="userRole">Authenticated</span>
+                    </div>
+                </div>
+                <button id="logoutButton" class="logout-button">Sign out</button>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">OPERATIONS / OVERVIEW</p>
+                    <h1>Dashboard</h1>
+                </div>
+                <div class="topbar-right">
+                    <span id="lastUpdated" class="muted small-text">Not refreshed yet</span>
+                    <button id="refreshButton" class="secondary-button">Refresh data</button>
+                </div>
+            </header>
+
+            <section class="welcome-row">
+                <div>
+                    <h2>System overview</h2>
+                    <p class="muted">A live view of the data currently available in your platform.</p>
+                </div>
+                <span class="data-label">LIVE API DATA</span>
+            </section>
+
+            <section class="metric-grid">
+                <article class="metric-card">
+                    <div class="metric-heading">Total log events</div>
+                    <div id="totalEvents" class="metric-value">—</div>
+                    <p class="metric-description">Events recorded</p>
+                </article>
+                <article class="metric-card">
+                    <div class="metric-heading">Error events</div>
+                    <div id="errorCount" class="metric-value">—</div>
+                    <p class="metric-description">Recorded errors</p>
+                </article>
+                <article class="metric-card">
+                    <div class="metric-heading">Error rate</div>
+                    <div id="errorRate" class="metric-value">—</div>
+                    <p class="metric-description">Percentage of events</p>
+                </article>
+                <article class="metric-card">
+                    <div class="metric-heading">Average latency</div>
+                    <div id="averageLatency" class="metric-value">—</div>
+                    <p class="metric-description">Response time</p>
+                </article>
+            </section>
+
+            <section class="metric-grid secondary-metrics">
+                <article class="metric-card compact-card">
+                    <div class="metric-heading">P95 latency</div>
+                    <div id="p95Latency" class="metric-value">—</div>
+                </article>
+                <article class="metric-card compact-card">
+                    <div class="metric-heading">P99 latency</div>
+                    <div id="p99Latency" class="metric-value">—</div>
+                </article>
+                <article class="metric-card compact-card">
+                    <div class="metric-heading">Incidents</div>
+                    <div id="incidentCount" class="metric-value">—</div>
+                </article>
+                <article class="metric-card compact-card">
+                    <div class="metric-heading">Anomalies</div>
+                    <div id="anomalyCount" class="metric-value">—</div>
+                </article>
+            </section>
+
+            <section id="services" class="content-section">
+                <div class="section-heading">
+                    <div>
+                        <h2>Service health</h2>
+                        <p class="muted">Event and error statistics by service.</p>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Service</th>
+                                <th>Total events</th>
+                                <th>Errors</th>
+                                <th>Error rate</th>
+                            </tr>
+                        </thead>
+                        <tbody id="servicesTable">
+                            <tr><td colspan="4" class="empty-state">Loading service data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="incidents" class="content-section">
+    <div class="section-heading">
+        <div>
+            <h2>Incident Investigation</h2>
+            <p class="muted">Explore incidents, inspect evidence and investigate root causes.</p>
+        </div>
+        <button id="refreshIncidentsButton" class="secondary-button" type="button">
+            Refresh incidents
+        </button>
+    </div>
+
+    <form id="incidentFilterForm" class="filter-grid">
+        <div>
+            <label for="incidentStatusFilter">Status</label>
+            <select id="incidentStatusFilter">
+                <option value="">All statuses</option>
+                <option value="open">Open</option>
+                <option value="acknowledged">Acknowledged</option>
+                <option value="resolved">Resolved</option>
+            </select>
+        </div>
+        <div>
+            <label for="incidentSeverityFilter">Severity</label>
+            <select id="incidentSeverityFilter">
+                <option value="">All severities</option>
+                <option value="critical">Critical</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+            </select>
+        </div>
+        <div>
+            <label for="incidentServiceFilter">Service</label>
+            <input id="incidentServiceFilter" placeholder="Service name">
+        </div>
+        <div class="filter-actions">
+            <button class="primary-button" type="submit">Apply filters</button>
+            <button id="clearIncidentFilters" class="secondary-button" type="button">
+                Clear
+            </button>
+        </div>
+    </form>
+
+    <p id="incidentListMessage" class="form-result" role="status">
+        Loading incidents...
+    </p>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Incident</th>
+                    <th>Service</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Environment</th>
+                    <th>Started</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="incidentInvestigationTable">
+                <tr>
+                    <td colspan="7" class="empty-state">Loading incidents...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination-row">
+        <span id="incidentPaginationInfo" class="muted">No incidents loaded.</span>
+        <div>
+            <button id="previousIncidentsPage" class="secondary-button" type="button" disabled>
+                Previous
+            </button>
+            <button id="nextIncidentsPage" class="secondary-button" type="button" disabled>
+                Next
+            </button>
+        </div>
+    </div>
+
+    <section id="incidentDetailPanel" class="incident-detail hidden">
+        <div class="section-heading">
+            <div>
+                <p class="eyebrow">SELECTED INCIDENT</p>
+                <h2 id="incidentDetailTitle">Incident details</h2>
+                <p id="incidentDetailSubtitle" class="muted"></p>
+            </div>
+            <button id="closeIncidentDetails" class="secondary-button" type="button">
+                Close details
+            </button>
+        </div>
+
+        <div id="incidentSummary" class="incident-summary-grid"></div>
+
+        <section class="content-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Evidence timeline</h2>
+                    <p class="muted">Normalized evidence linked to this incident.</p>
+                </div>
+            </div>
+            <div id="incidentEvidenceList" class="incident-timeline">
+                <p class="empty-state">Select an incident to inspect its evidence.</p>
+            </div>
+        </section>
+
+        <section class="content-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Detection signals</h2>
+                    <p class="muted">Signals associated with incident detection.</p>
+                </div>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Signal type</th>
+                            <th>Time</th>
+                            <th>Score</th>
+                            <th>Baseline</th>
+                            <th>Current value</th>
+                            <th>Threshold</th>
+                        </tr>
+                    </thead>
+                    <tbody id="incidentSignalsTable">
+                        <tr>
+                            <td colspan="6" class="empty-state">No incident selected.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="content-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Root cause analysis</h2>
+                    <p class="muted">Generate an evidence-based analysis of this incident.</p>
+                </div>
+                <button id="analyzeRootCauseButton" class="primary-button investigation-action"
+                        type="button">
+                    Analyze root cause
+                </button>
+            </div>
+            <p id="rootCauseStatus" class="form-result" role="status"></p>
+            <div id="rootCauseResults" class="analysis-results">
+                <p class="empty-state">Run root-cause analysis to view findings.</p>
+            </div>
+        </section>
+
+        <section class="content-section">
+            <div class="section-heading">
+                <div>
+                    <h2>Incident Copilot</h2>
+                    <p class="muted">Ask questions about this incident and its available evidence.</p>
+                </div>
+            </div>
+
+            <form id="incidentCopilotForm" class="copilot-form">
+                <label for="copilotQuestion">Your question</label>
+                <textarea id="copilotQuestion" maxlength="4000" required
+                          placeholder="Example: What evidence suggests a database failure?"></textarea>
+                <button id="copilotSubmitButton" class="primary-button investigation-action"
+                        type="submit">
+                    Ask Copilot
+                </button>
+            </form>
+
+            <p id="copilotStatus" class="form-result" role="status"></p>
+            <div id="copilotResponse" class="analysis-results">
+                <p class="empty-state">Ask a question to investigate this incident.</p>
+            </div>
+        </section>
+    </section>
+
+    <p id="incidentDetailError" class="form-result error-message" role="alert"></p>
+</section>
+
+            <section id="anomalies" class="content-section">
+    <div class="section-heading">
+        <div>
+            <h2>Anomaly Management</h2>
+            <p class="muted">Monitor, filter and investigate detected abnormal patterns.</p>
+        </div>
+        <button type="button" id="refreshAnomaliesButton" class="secondary-button">
+            Refresh anomalies
+        </button>
+    </div>
+
+    <article class="metric-card">
+        <h3>Filter anomalies</h3>
+
+        <form id="anomalyFilterForm">
+            <div class="anomaly-filter-grid">
+                <div>
+                    <label for="anomalySeverityFilter">Severity</label>
+                    <select id="anomalySeverityFilter">
+                        <option value="">All severities</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="anomalyServiceFilter">Service</label>
+                    <input
+                        id="anomalyServiceFilter"
+                        type="text"
+                        maxlength="100"
+                        placeholder="Enter service name"
+                    >
+                </div>
+
+                <div>
+                    <label for="anomalyTypeFilter">Anomaly type</label>
+                    <input
+                        id="anomalyTypeFilter"
+                        type="text"
+                        maxlength="100"
+                        placeholder="Enter anomaly type"
+                    >
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="primary-button">
+                    Apply filters
+                </button>
+                <button type="button" id="clearAnomalyFilters" class="secondary-button">
+                    Clear filters
+                </button>
+            </div>
+        </form>
+
+        <p id="anomalyFilterError" class="form-result error-message" role="alert"></p>
+    </article>
+
+    <div class="section-heading">
+        <div>
+            <h3>Detected anomalies</h3>
+            <p id="anomalyResultsCount" class="muted">Loading anomalies...</p>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Service</th>
+                    <th>Anomaly type</th>
+                    <th>Severity</th>
+                    <th>Score</th>
+                    <th>Timestamp</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody id="anomalyManagementTable">
+                <tr>
+                    <td colspan="6" class="empty-state">Loading anomalies...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination-controls">
+        <span id="anomalyPaginationInfo" class="muted">Page 1 of 1</span>
+        <div>
+            <button type="button" id="previousAnomaliesPage" class="secondary-button" disabled>
+                Previous
+            </button>
+            <button type="button" id="nextAnomaliesPage" class="secondary-button" disabled>
+                Next
+            </button>
+        </div>
+    </div>
+</section>
+
+            <section id="logs" class="content-section hidden">
+                <div class="section-heading">
+                    <div>
+                        <h2>Log Management</h2>
+                        <p class="muted">Upload, ingest and search application logs.</p>
+                    </div>
+                </div>
+
+                <div class="logs-grid">
+                    <article class="metric-card">
+                        <h3>Upload log file</h3>
+                        <p class="muted">Submit a supported log file for ingestion.</p>
+                        <form id="uploadLogForm">
+                            <label for="uploadService">Service</label>
+                            <input id="uploadService" required maxlength="100"
+                                   placeholder="e.g. payment-service">
+                            <label for="uploadEnvironment">Environment</label>
+                            <input id="uploadEnvironment" required maxlength="50"
+                                   placeholder="e.g. production">
+                            <label for="logFile">Log file</label>
+                            <input id="logFile" type="file" required>
+                            <button id="uploadButton" class="primary-button" type="submit">
+                                Upload logs
+                            </button>
+                        </form>
+                        <p id="uploadResult" class="form-result" role="status"></p>
+                    </article>
+
+                    <article class="metric-card">
+                        <h3>Manual log ingestion</h3>
+                        <p class="muted">Submit raw log text directly to the ingestion API.</p>
+                        <form id="manualLogForm">
+                            <label for="manualService">Service</label>
+                            <input id="manualService" required maxlength="100"
+                                   placeholder="e.g. order-service">
+                            <label for="manualEnvironment">Environment</label>
+                            <input id="manualEnvironment" required maxlength="50"
+                                   placeholder="e.g. staging">
+                            <label for="manualContent">Log content</label>
+                            <textarea id="manualContent" required
+                                      placeholder="Paste your log entries here..."></textarea>
+                            <button id="manualButton" class="primary-button" type="submit">
+                                Submit logs
+                            </button>
+                        </form>
+                        <p id="manualResult" class="form-result" role="status"></p>
+                    </article>
+                </div>
+
+                <section class="content-section">
+                    <div class="section-heading">
+                        <div>
+                            <h2>Search logs</h2>
+                            <p class="muted">Filter structured events stored in the platform.</p>
+                        </div>
+                    </div>
+
+                    <form id="logSearchForm" class="filter-grid">
+                        <div>
+                            <label for="filterService">Service</label>
+                            <input id="filterService" placeholder="Service name">
+                        </div>
+                        <div>
+                            <label for="filterEnvironment">Environment</label>
+                            <input id="filterEnvironment" placeholder="Environment">
+                        </div>
+                        <div>
+                            <label for="filterLevel">Log level</label>
+                            <select id="filterLevel">
+                                <option value="">All levels</option>
+                                <option value="DEBUG">DEBUG</option>
+                                <option value="INFO">INFO</option>
+                                <option value="WARNING">WARNING</option>
+                                <option value="ERROR">ERROR</option>
+                                <option value="CRITICAL">CRITICAL</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="filterStatus">HTTP status</label>
+                            <input id="filterStatus" type="number" min="100" max="599"
+                                   placeholder="e.g. 500">
+                        </div>
+                        <div>
+                            <label for="filterTrace">Trace ID</label>
+                            <input id="filterTrace" placeholder="Trace ID">
+                        </div>
+                        <div>
+                            <label for="filterSearch">Search text</label>
+                            <input id="filterSearch" placeholder="Search messages">
+                        </div>
+                        <div class="filter-actions">
+                            <button class="primary-button" type="submit">Search logs</button>
+                            <button id="clearLogFilters" class="secondary-button" type="button">
+                                Clear
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Service</th>
+                                    <th>Level</th>
+                                    <th>Message</th>
+                                    <th>Status</th>
+                                    <th>Latency</th>
+                                    <th>Trace ID</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logsTable">
+                                <tr>
+                                    <td colspan="7" class="empty-state">
+                                        Submit a search to retrieve log events.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="pagination-row">
+                        <span id="logsPaginationInfo" class="muted">No search performed.</span>
+                        <div>
+                            <button id="previousLogsPage" class="secondary-button" disabled>
+                                Previous
+                            </button>
+                            <button id="nextLogsPage" class="secondary-button" disabled>
+                                Next
+                            </button>
+                        </div>
+                    </div>
+                    <p id="logsSearchError" class="form-result error-message" role="alert"></p>
+                </section>
+            </section>
+            <footer class="footer">
+                AI Incident Intelligence · Dashboard
+            </footer>
+        </main>
+    </div>
+
+    <script src="/js/core/api.js"></script>
+    <script src="/js/core/auth.js"></script>
+    <script src="/js/features/dashboard/dashboard.js"></script>
+    <script src="/js/features/logs/logs.js"></script>
+    <script src="/js/features/incidents/incidents.js"></script>
+    <script src="/js/features/anomalies/anomalies.js"></script>
+</body>
+</html>
